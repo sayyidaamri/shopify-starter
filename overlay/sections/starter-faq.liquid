@@ -1,0 +1,67 @@
+{% comment %}
+  Starter FAQ: accessible <details> accordion with FAQPage structured data.
+  Part of the shopify-starter overlay.
+{% endcomment %}
+
+{% stylesheet %}
+  .starter-faq { width: min(860px, 100% - 40px); margin-inline: auto; }
+  .starter-faq h2 { margin: 0 0 28px; font-size: clamp(28px, 4vw, 48px); letter-spacing: -0.02em; }
+  .starter-faq details { border-bottom: 1px solid rgb(var(--color-foreground-rgb, 0 0 0) / 0.14); padding: 18px 0; }
+  .starter-faq summary { cursor: pointer; font-size: 18px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .starter-faq summary::-webkit-details-marker { display: none; }
+  .starter-faq summary::after { content: "+"; font-size: 22px; line-height: 1; transition: transform 0.25s; }
+  .starter-faq details[open] summary::after { transform: rotate(45deg); }
+  .starter-faq__answer { padding-top: 12px; opacity: 0.8; }
+{% endstylesheet %}
+
+<section class="starter-faq" style="padding-block: {{ section.settings.padding }}px;">
+  {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
+  {%- for block in section.blocks -%}
+    <details {{ block.shopify_attributes }}>
+      <summary>{{ block.settings.question }}</summary>
+      <div class="starter-faq__answer">{{ block.settings.answer }}</div>
+    </details>
+  {%- endfor -%}
+</section>
+
+{%- if section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Starter FAQ",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently asked questions" },
+    { "type": "range", "id": "padding", "label": "Vertical padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 96 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How long does shipping take?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Write a short, honest answer.</p>" }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    { "name": "Starter FAQ", "blocks": [{ "type": "question" }, { "type": "question" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,68 @@
+{% comment %}
+  Starter hero: full-bleed image or video, eyebrow, heading, text and up to two buttons.
+  Part of the shopify-starter overlay (github.com/sayyidaamri/shopify-starter).
+{% endcomment %}
+
+{% stylesheet %}
+  .starter-hero { position: relative; display: flex; align-items: flex-end; overflow: hidden; color: var(--starter-hero-ink, #fff); }
+  .starter-hero__media, .starter-hero__media img, .starter-hero__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .starter-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.1), rgb(0 0 0 / var(--starter-hero-overlay, 0.5))); }
+  .starter-hero__inner { position: relative; z-index: 1; width: min(1240px, 100% - 40px); margin-inline: auto; padding-block: 120px 72px; }
+  .starter-hero__eyebrow { margin: 0 0 14px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+  .starter-hero__heading { margin: 0 0 18px; font-size: clamp(40px, 7vw, 96px); line-height: 1; letter-spacing: -0.03em; max-width: 14ch; }
+  .starter-hero__text { max-width: 560px; font-size: clamp(17px, 1.4vw, 20px); opacity: 0.9; }
+  .starter-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .starter-hero__btn { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid currentColor; text-decoration: none; color: inherit; font-weight: 500; }
+  .starter-hero__btn--primary { background: #fff; color: #111; border-color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .starter-hero__media video { display: none; } }
+{% endstylesheet %}
+
+<section
+  class="starter-hero"
+  style="min-height: {{ section.settings.height }}vh; --starter-hero-overlay: {{ section.settings.overlay | divided_by: 100.0 }};"
+>
+  <div class="starter-hero__media">
+    {%- if section.settings.video != blank -%}
+      {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1920x' }}
+    {%- elsif section.settings.image != blank -%}
+      {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '750, 1100, 1500, 1920, 2400' }}
+    {%- else -%}
+      {{ 'hero-apparel-1' | placeholder_svg_tag }}
+    {%- endif -%}
+  </div>
+  <div class="starter-hero__inner">
+    {%- if section.settings.eyebrow != blank -%}<p class="starter-hero__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h1 class="starter-hero__heading">{{ section.settings.heading }}</h1>{%- endif -%}
+    {%- if section.settings.text != blank -%}<div class="starter-hero__text">{{ section.settings.text }}</div>{%- endif -%}
+    <div class="starter-hero__actions">
+      {%- if section.settings.button_label != blank -%}
+        <a class="starter-hero__btn starter-hero__btn--primary" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>
+      {%- endif -%}
+      {%- if section.settings.button_label_2 != blank -%}
+        <a class="starter-hero__btn" href="{{ section.settings.button_link_2 | default: routes.root_url }}">{{ section.settings.button_label_2 }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Starter hero",
+  "tag": "div",
+  "class": "starter-hero-section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "video", "id": "video", "label": "Background video (overrides image)" },
+    { "type": "range", "id": "overlay", "label": "Overlay darkness", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 50 },
+    { "type": "range", "id": "height", "label": "Height", "min": 50, "max": 100, "step": 5, "unit": "vh", "default": 90 },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New collection" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A clear headline for the store" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>One or two sentences about what makes the products worth buying.</p>" },
+    { "type": "text", "id": "button_label", "label": "Primary button label", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Primary button link" },
+    { "type": "text", "id": "button_label_2", "label": "Secondary button label" },
+    { "type": "url", "id": "button_link_2", "label": "Secondary button link" }
+  ],
+  "presets": [{ "name": "Starter hero" }]
+}
+{% endschema %}

@@ -1,0 +1,66 @@
+{% comment %}
+  Starter feature grid: heading plus repeatable feature blocks (icon/image, title, text).
+  Part of the shopify-starter overlay.
+{% endcomment %}
+
+{% stylesheet %}
+  .starter-features { width: min(1240px, 100% - 40px); margin-inline: auto; }
+  .starter-features__head { max-width: 680px; margin-bottom: 40px; }
+  .starter-features__head h2 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.02em; }
+  .starter-features__grid { display: grid; gap: 20px; grid-template-columns: repeat(var(--starter-cols, 3), minmax(0, 1fr)); }
+  .starter-features__item { padding: 24px; border: 1px solid rgb(var(--color-foreground-rgb, 0 0 0) / 0.12); border-radius: 14px; }
+  .starter-features__item img { width: 48px; height: 48px; object-fit: contain; margin-bottom: 16px; }
+  .starter-features__item h3 { margin: 0 0 8px; font-size: 20px; }
+  .starter-features__item p { margin: 0; opacity: 0.75; }
+  @media (max-width: 749px) { .starter-features__grid { grid-template-columns: 1fr; } }
+{% endstylesheet %}
+
+<section class="starter-features" style="--starter-cols: {{ section.settings.columns }}; padding-block: {{ section.settings.padding }}px;">
+  {%- if section.settings.heading != blank or section.settings.text != blank -%}
+    <header class="starter-features__head">
+      {%- if section.settings.heading != blank -%}<h2>{{ section.settings.heading }}</h2>{%- endif -%}
+      {{ section.settings.text }}
+    </header>
+  {%- endif -%}
+  <div class="starter-features__grid">
+    {%- for block in section.blocks -%}
+      <article class="starter-features__item" {{ block.shopify_attributes }}>
+        {%- if block.settings.icon != blank -%}
+          {{ block.settings.icon | image_url: width: 120 | image_tag: loading: 'lazy', alt: block.settings.title }}
+        {%- endif -%}
+        <h3>{{ block.settings.title }}</h3>
+        {%- if block.settings.text != blank -%}<p>{{ block.settings.text }}</p>{%- endif -%}
+      </article>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Starter feature grid",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why customers choose us" },
+    { "type": "richtext", "id": "text", "label": "Intro text" },
+    { "type": "range", "id": "columns", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "padding", "label": "Vertical padding", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 96 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Icon or image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Feature title" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Short explanation of the benefit." }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Starter feature grid",
+      "blocks": [{ "type": "feature" }, { "type": "feature" }, { "type": "feature" }]
+    }
+  ]
+}
+{% endschema %}
